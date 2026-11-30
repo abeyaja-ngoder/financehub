@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="description" content="FinanceHub — track your investments, calculate compound growth, pay off debt, and hit savings goals in one private tool.">
+  <title data-i18n="meta.title">FinanceHub — Finance &amp; Savings Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2029730191040289"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="#top" data-i18n-aria-label="nav.home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26" role="img">
+            <path d="M6 24 L13 14 L18 18 L26 7" stroke="#0a0a0a" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19 7 H26 V14" stroke="#0a0a0a" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">Finance<span>Hub</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main">
+        <button class="nav-tab is-active" id="nav-portfolio" type="button" data-tab="portfolio" aria-selected="true" data-i18n="nav.portfolio">Investments</button>
+        <button class="nav-tab" id="nav-calculator" type="button" data-tab="calculator" aria-selected="false" data-i18n="nav.calculator">Calculator</button>
+        <button class="nav-tab" id="nav-debt" type="button" data-tab="debt" aria-selected="false" data-i18n="nav.debt">Debt</button>
+        <button class="nav-tab" id="nav-goals" type="button" data-tab="goals" aria-selected="false" data-i18n="nav.goals">Goals</button>
+        <button class="nav-tab" id="nav-demo" type="button" data-tab="demo" aria-selected="false" data-i18n="nav.demo">Demo Trading</button>
+        <button class="nav-tab" id="nav-guides" type="button" data-tab="guides" aria-selected="false" data-i18n="nav.guides">Guides</button>
+        <button class="nav-tab" id="nav-about" type="button" data-tab="about" aria-selected="false" data-i18n="nav.about">About</button>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="heroTitle">
+        <p class="eyebrow" data-i18n="hero.eyebrow">FINANCE &amp; SAVINGS</p>
+        <h1 id="heroTitle" data-i18n="hero.title">Track your money. Hit your goals.</h1>
+        <p class="hero-text" data-i18n="hero.text">FinanceHub is a private, no-signup tool that helps you track investments, calculate compound growth, pay off debt, and hit savings goals — all in one place.</p>
+        <div class="hero-actions">
+          <button class="primary-button" id="heroTrackButton" type="button" data-i18n="hero.track">Track my investments</button>
+          <button class="ghost-button" id="heroGuidesButton" type="button" data-i18n="hero.learn">Read guides</button>
+        </div>
+        <dl class="hero-stats">
+          <div><dt data-i18n="hero.stat1Label">Investments</dt><dd id="heroStatHoldings">0</dd></div>
+          <div><dt data-i18n="hero.stat2Label">Total value</dt><dd id="heroStatValue">$0.00</dd></div>
+          <div><dt data-i18n="hero.stat3Label">Guides</dt><dd id="heroStatGuides">0</dd></div>
+        </dl>
+      </section>
+
+      <div class="ad-slot" id="adSlot" hidden>
+        <ins class="adsbygoogle"
+             style="display:block"
+             data-ad-format="autorelaxed"
+             data-ad-client="ca-pub-2029730191040289"
+             data-ad-slot="5865898631"></ins>
+        <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+      </div>
+
+      <section id="tab-portfolio" class="tab-panel" role="tabpanel" aria-labelledby="nav-portfolio">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow" data-i18n="portfolio.eyebrow">YOUR POSITION</p>
+            <h1 data-i18n="portfolio.title">Investments</h1>
+          </div>
+          <div class="panel-actions">
+            <button id="toggleChartButton" class="ghost-button" type="button" aria-expanded="false" data-i18n="actions.viewChart">View chart</button>
+            <button id="refreshPricesButton" class="ghost-button" type="button"><span id="refreshLabel" data-i18n="actions.refreshPrices">Update prices</span></button>
+            <button id="addHoldingButton" class="primary-button" type="button" data-i18n="actions.addHolding">Add investment</button>
+            <span class="last-updated" id="lastUpdated" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-card">
+            <p class="summary-label" data-i18n="summary.totalValue">Total value</p>
+            <p class="summary-value" id="totalValue">$0.00</p>
+          </div>
+          <div class="summary-card">
+            <p class="summary-label" data-i18n="summary.totalPnl">Total P&amp;L</p>
+            <p class="summary-value" id="totalPnl">$0.00</p>
+            <p class="summary-sub" id="totalPnlPct"></p>
+          </div>
+          <div class="summary-card">
+            <p class="summary-label" data-i18n="summary.holdings">Investments</p>
+            <p class="summary-value" id="holdingsCount">0</p>
+          </div>
+        </div>
+
+        <div class="chart-panel" id="chartPanel" hidden>
+          <div class="chart-head">
+            <div class="chart-title">
+              <p class="eyebrow" data-i18n="chart.eyebrow">PRICE CHART</p>
+              <h2 id="chartTitle" data-i18n="chart.title">Price chart</h2>
+            </div>
+            <div class="chart-controls">
+              <select id="chartHoldingSelect" class="chart-select" aria-label="Select holding"></select>
+              <div class="chart-period" role="group" aria-label="Chart period">
+                <button class="ghost-button chart-period-btn is-active" id="chartPeriodShort" type="button" data-i18n="chart.short">Short-term</button>
+                <button class="ghost-button chart-period-btn" id="chartPeriodLong" type="button" data-i18n="chart.long">Long-term</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-body" id="chartBody"></div>
+          <dl class="chart-stats" id="chartStats">
+            <div><dt data-i18n="chart.high">High</dt><dd id="chartHigh">—</dd></div>
+            <div><dt data-i18n="chart.low">Low</dt><dd id="chartLow">—</dd></div>
+            <div><dt data-i18n="chart.return">Return</dt><dd id="chartReturn">—</dd></div>
+          </dl>
+          <p class="chart-note" data-i18n="chart.note">Simulated price history for education — not real market data.</p>
+        </div>
+
+        <form id="holdingForm" class="holding-form" hidden novalidate>
+          <h2 id="holdingFormTitle">Add an investment</h2>
+          <div class="form-grid">
+            <label><span data-i18n="form.name">Name</span><input id="fieldName" type="text" autocomplete="off" data-i18n-placeholder="form.namePlaceholder" placeholder="S&P 500 ETF"></label>
+            <label><span data-i18n="form.symbol">Symbol</span><input id="fieldSymbol" type="text" autocomplete="off" data-i18n-placeholder="form.symbolPlaceholder" placeholder="VOO"></label>
+            <label><span data-i18n="form.amount">Shares</span><input id="fieldAmount" type="number" min="0" step="any" inputmode="decimal" data-i18n-placeholder="form.amountPlaceholder" placeholder="10"></label>
+            <label><span data-i18n="form.buyPrice">Buy price (USD)</span><input id="fieldBuyPrice" type="number" min="0" step="any" inputmode="decimal" data-i18n-placeholder="form.buyPricePlaceholder" placeholder="450"></label>
+            <label class="span-2"><span data-i18n="form.currentPrice">Current price (USD)</span><input id="fieldCurrentPrice" type="number" min="0" step="any" inputmode="decimal" data-i18n-placeholder="form.currentPricePlaceholder" placeholder="0"></label>
+          </div>
+          <p class="form-error" id="formError" role="alert" hidden></p>
+          <div class="form-actions">
+            <button class="primary-button" type="submit" id="saveHoldingButton" data-i18n="form.save">Save investment</button>
+            <button class="ghost-button" type="button" id="cancelFormButton" data-i18n="form.cancel">Cancel</button>
+          </div>
+        </form>
+
+        <p class="status-line" id="statusLine" role="status" aria-live="polite" hidden></p>
+
+        <ul class="holdings-list" id="holdingsList"></ul>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <p class="empty-title" data-i18n="list.emptyTitle">No investments yet</p>
+          <p class="empty-text" data-i18n="list.emptyText">Add your first investment to track value and P&amp;L.</p>
+        </div>
+      </section>
+
+      <section id="tab-calculator" class="tab-panel" role="tabpanel" aria-labelledby="nav-calculator" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow" data-i18n="calc.eyebrow">SAVINGS</p>
+            <h1 data-i18n="calc.title">Compound interest calculator</h1>
+          </div>
+        </div>
+        <div class="calc-layout">
+          <form id="calcForm" class="calc-form" novalidate>
+            <label><span data-i18n="calc.principal">Initial deposit</span><input id="calcPrincipal" type="number" min="0" step="any" inputmode="decimal" value="1000"></label>
+            <label><span data-i18n="calc.monthly">Monthly contribution</span><input id="calcMonthly" type="number" min="0" step="any" inputmode="decimal" value="200"></label>
+            <label><span data-i18n="calc.rate">Annual rate (%)</span><input id="calcRate" type="number" min="0" step="any" inputmode="decimal" value="8"></label>
+            <label><span data-i18n="calc.years">Years</span><input id="calcYears" type="number" min="1" max="60" step="1" inputmode="numeric" value="10"></label>
+          </form>
+          <div class="calc-results" aria-live="polite">
+            <p class="calc-label" data-i18n="calc.futureValue">Future value</p>
+            <p class="calc-value" id="calcFutureValue">$0</p>
+            <dl class="calc-grid">
+              <div><dt data-i18n="calc.contributions">Total contributions</dt><dd id="calcContributions">$0</dd></div>
+              <div><dt data-i18n="calc.interest">Interest earned</dt><dd id="calcInterest">$0</dd></div>
+            </dl>
+            <p class="calc-note" data-i18n="calc.note">Estimate only — not financial advice.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-debt" class="tab-panel" role="tabpanel" aria-labelledby="nav-debt" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow" data-i18n="debt.eyebrow">DEBT PAYOFF</p>
+            <h1 data-i18n="debt.title">Debt payoff calculator</h1>
+          </div>
+          <div class="panel-actions">
+            <button id="debtAddButton" class="primary-button" type="button" data-i18n="debt.add">Add debt</button>
+          </div>
+        </div>
+
+        <form id="debtForm" class="holding-form" hidden novalidate>
+          <h2 id="debtFormTitle">Add a debt</h2>
+          <div class="form-grid">
+            <label><span data-i18n="debt.name">Name</span><input id="debtName" type="text" autocomplete="off" data-i18n-placeholder="debt.namePlaceholder" placeholder="Credit card"></label>
+            <label><span data-i18n="debt.balance">Balance (USD)</span><input id="debtBalance" type="number" min="0" step="any" inputmode="decimal" data-i18n-placeholder="debt.balancePlaceholder" placeholder="4500"></label>
+            <label><span data-i18n="debt.apr">APR (%)</span><input id="debtApr" type="number" min="0" step="any" inputmode="decimal" data-i18n-placeholder="debt.aprPlaceholder" placeholder="24.9"></label>
+            <label><span data-i18n="debt.minPayment">Min payment (USD)</span><input id="debtMin" type="number" min="0" step="any" inputmode="decimal" data-i18n-placeholder="debt.minPaymentPlaceholder" placeholder="135"></label>
+          </div>
+          <p class="form-error" id="debtError" role="alert" hidden></p>
+          <div class="form-actions">
+            <button class="primary-button" type="submit" id="debtSaveButton" data-i18n="debt.save">Save debt</button>
+            <button class="ghost-button" type="button" id="debtCancelButton" data-i18n="form.cancel">Cancel</button>
+          </div>
+        </form>
+
+        <p class="status-line" id="debtStatus" role="status" aria-live="polite" hidden></p>
+
+        <div class="debt-results">
+          <div class="debt-strategy" role="group" aria-label="Payoff strategy">
+            <button class="ghost-button debt-strategy-btn is-active" id="debtStrategyAvalanche" type="button" data-i18n="debt.avalanche">Avalanche</button>
+            <button class="ghost-button debt-strategy-btn" id="debtStrategySnowball" type="button" data-i18n="debt.snowball">Snowball</button>
+          </div>
+          <label class="debt-extra-label">
+            <span data-i18n="debt.extra">Extra monthly payment (USD)</span>
+            <input id="debtExtra" type="number" min="0" step="any" inputmode="decimal" value="0">
+          </label>
+          <dl class="debt-grid">
+            <div><dt data-i18n="debt.months">Months to payoff</dt><dd id="debtMonths">0</dd></div>
+            <div><dt data-i18n="debt.interest">Total interest</dt><dd id="debtInterest">$0</dd></div>
+            <div><dt data-i18n="debt.totalPaid">Total paid</dt><dd id="debtTotalPaid">$0</dd></div>
+            <div><dt data-i18n="debt.payoffDate">Payoff date</dt><dd id="debtPayoffDate">—</dd></div>
+          </dl>
+          <p class="debt-comparison" id="debtComparison" hidden></p>
+          <p class="calc-note" data-i18n="debt.note">Estimate only — assumes fixed payments and no new charges. Not financial advice.</p>
+        </div>
+
+        <ul class="holdings-list" id="debtList"></ul>
+
+        <div class="empty-state" id="debtEmpty" hidden>
+          <p class="empty-title" data-i18n="debt.emptyTitle">No debts yet</p>
+          <p class="empty-text" data-i18n="debt.emptyText">Add your first debt to see payoff timeline and total interest.</p>
+        </div>
+      </section>
+
+      <section id="tab-goals" class="tab-panel" role="tabpanel" aria-labelledby="nav-goals" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow" data-i18n="goals.eyebrow">SAVINGS GOALS</p>
+            <h1 data-i18n="goals.title">Savings goals</h1>
+          </div>
+          <div class="panel-actions">
+            <button id="goalsAddButton" class="primary-button" type="button" data-i18n="goals.add">Add goal</button>
+          </div>
+        </div>
+
+        <form id="goalsForm" class="holding-form" hidden novalidate>
+          <h2 id="goalsFormTitle">Add a goal</h2>
+          <div class="form-grid">
+            <label><span data-i18n="goals.name">Name</span><input id="goalsName" type="text" autocomplete="off" data-i18n-placeholder="goals.namePlaceholder" placeholder="Emergency fund"></label>
+            <label><span data-i18n="goals.target">Target (USD)</span><input id="goalsTarget" type="number" min="0" step="any" inputmode="decimal" data-i18n-placeholder="goals.targetPlaceholder" placeholder="10000"></label>
+            <label><span data-i18n="goals.saved">Saved (USD)</span><input id="goalsSaved" type="number" min="0" step="any" inputmode="decimal" data-i18n-placeholder="goals.savedPlaceholder" placeholder="0"></label>
+            <label><span data-i18n="goals.monthly">Monthly (USD)</span><input id="goalsMonthly" type="number" min="0" step="any" inputmode="decimal" data-i18n-placeholder="goals.monthlyPlaceholder" placeholder="200"></label>
+            <label class="span-2"><span data-i18n="goals.date">Target date</span><input id="goalsDate" type="date"></label>
+          </div>
+          <p class="form-error" id="goalsError" role="alert" hidden></p>
+          <div class="form-actions">
+            <button class="primary-button" type="submit" id="goalsSaveButton" data-i18n="goals.save">Save goal</button>
+            <button class="ghost-button" type="button" id="goalsCancelButton" data-i18n="form.cancel">Cancel</button>
+          </div>
+        </form>
+
+        <p class="status-line" id="goalsStatus" role="status" aria-live="polite" hidden></p>
+
+        <div class="summary-grid">
+          <div class="summary-card">
+            <p class="summary-label" data-i18n="goals.totalTarget">Total target</p>
+            <p class="summary-value" id="goalsTotalTarget">$0.00</p>
+          </div>
+          <div class="summary-card">
+            <p class="summary-label" data-i18n="goals.totalSaved">Total saved</p>
+            <p class="summary-value" id="goalsTotalSaved">$0.00</p>
+          </div>
+          <div class="summary-card">
+            <p class="summary-label" data-i18n="goals.totalRemaining">Remaining</p>
+            <p class="summary-value" id="goalsTotalRemaining">$0.00</p>
+          </div>
+        </div>
+
+        <ul class="goals-list" id="goalsList"></ul>
+
+        <div class="empty-state" id="goalsEmpty" hidden>
+          <p class="empty-title" data-i18n="goals.emptyTitle">No goals yet</p>
+          <p class="empty-text" data-i18n="goals.emptyText">Add your first savings goal to track progress toward your target.</p>
+        </div>
+      </section>
+
+      <section id="tab-demo" class="tab-panel" role="tabpanel" aria-labelledby="nav-demo" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow" data-i18n="demo.eyebrow">SIMULATED MARKET</p>
+            <h1 data-i18n="demo.title">Demo trading</h1>
+          </div>
+          <div class="panel-actions">
+            <span class="demo-live-badge" id="demoLiveBadge"><span class="demo-live-dot" aria-hidden="true"></span><span data-i18n="demo.live">LIVE</span></span>
+            <button id="demoResetButton" class="ghost-button" type="button" data-i18n="demo.reset">Reset demo</button>
+            <span class="last-updated" id="demoStatus" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="demo-controls">
+          <label class="demo-select-label">
+            <span data-i18n="demo.symbol">Symbol</span>
+            <select id="demoSymbolSelect" class="chart-select" aria-label="Select symbol"></select>
+          </label>
+          <label class="demo-select-label">
+            <span data-i18n="demo.period">Period</span>
+            <div class="chart-period" role="group" aria-label="Demo period">
+              <button class="ghost-button chart-period-btn is-active" id="demoPeriodShort" type="button" data-i18n="chart.short">Short-term</button>
+              <button class="ghost-button chart-period-btn" id="demoPeriodLong" type="button" data-i18n="chart.long">Long-term</button>
+            </div>
+          </label>
+          <label class="demo-select-label">
+            <span data-i18n="demo.capital">Capital (USD)</span>
+            <input id="demoCapital" type="number" min="100" step="100" inputmode="decimal" value="10000">
+          </label>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-card">
+            <p class="summary-label" data-i18n="demo.cash">Cash</p>
+            <p class="summary-value" id="demoCash">$0.00</p>
+          </div>
+          <div class="summary-card">
+            <p class="summary-label" data-i18n="demo.position">Position</p>
+            <p class="summary-value" id="demoPosition">0</p>
+            <p class="summary-sub" id="demoPositionValue"></p>
+          </div>
+          <div class="summary-card">
+            <p class="summary-label" data-i18n="demo.equity">Equity</p>
+            <p class="summary-value" id="demoEquity">$0.00</p>
+            <p class="summary-sub" id="demoEquityPnl"></p>
+          </div>
+          <div class="summary-card">
+            <p class="summary-label" data-i18n="demo.dayChange">Day change</p>
+            <p class="summary-value" id="demoDayChange">—</p>
+            <p class="summary-sub" id="demoDayChangePct"></p>
+          </div>
+        </div>
+
+        <div class="chart-panel">
+          <div class="chart-head">
+            <div class="chart-title">
+              <p class="eyebrow" data-i18n="demo.liveChart">LIVE CHART</p>
+              <h2 id="demoChartTitle" data-i18n="demo.chartTitle">Demo chart</h2>
+            </div>
+            <div class="chart-controls">
+              <span class="demo-price-tag" id="demoPriceTag">—</span>
+            </div>
+          </div>
+          <div class="chart-body" id="demoChartBody"></div>
+          <dl class="chart-stats">
+            <div><dt data-i18n="chart.high">High</dt><dd id="demoHigh">—</dd></div>
+            <div><dt data-i18n="chart.low">Low</dt><dd id="demoLow">—</dd></div>
+            <div><dt data-i18n="chart.return">Return</dt><dd id="demoReturn">—</dd></div>
+          </dl>
+          <p class="chart-note" data-i18n="demo.note">Simulated market — not real data. For education only.</p>
+        </div>
+
+        <div class="demo-trade-panel">
+          <div class="demo-trade-row">
+            <label><span data-i18n="demo.shares">Shares</span><input id="demoShares" type="number" min="1" step="1" inputmode="numeric" value="10"></label>
+            <button class="primary-button" id="demoBuyButton" type="button" data-i18n="demo.buy">Buy</button>
+            <button class="ghost-button" id="demoSellButton" type="button" data-i18n="demo.sell">Sell</button>
+          </div>
+          <div class="demo-auto">
+            <button class="ghost-button" id="demoAutoToggle" type="button" aria-pressed="false" data-i18n="demo.startAuto">Start auto-trade</button>
+            <label class="demo-auto-interval">
+              <span data-i18n="demo.interval">Interval (s)</span>
+              <input id="demoInterval" type="number" min="1" max="60" step="1" inputmode="numeric" value="3">
+            </label>
+          </div>
+          <p class="demo-auto-note" data-i18n="demo.autoNote">Auto-trade buys when price dips and sells when it rises — a simple moving-average signal.</p>
+        </div>
+
+        <div class="demo-log-panel">
+          <h2 data-i18n="demo.logTitle">Trade log</h2>
+          <ul class="demo-log" id="demoLog"></ul>
+          <div class="empty-state" id="demoLogEmpty" hidden>
+            <p class="empty-title" data-i18n="demo.logEmptyTitle">No trades yet</p>
+            <p class="empty-text" data-i18n="demo.logEmptyText">Buy or sell to see your trade history here.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-guides" class="tab-panel" role="tabpanel" aria-labelledby="nav-guides" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow" data-i18n="guides.eyebrow">LEARN</p>
+            <h1 data-i18n="guides.title">Finance guides</h1>
+          </div>
+        </div>
+        <p class="guides-intro" data-i18n="guides.intro">Short, practical explainers on personal finance — written in plain language.</p>
+        <div class="guides-grid" id="guidesGrid"></div>
+      </section>
+
+      <section id="tab-guide-detail" class="tab-panel" role="tabpanel" aria-labelledby="guideDetailTitle" hidden>
+        <button class="ghost-button guide-back" id="guideBackButton" type="button" data-i18n="guides.back">Back to guides</button>
+        <article class="guide-article">
+          <p class="guide-meta" id="guideMeta"></p>
+          <h1 id="guideDetailTitle"></h1>
+          <div id="guideBody"></div>
+        </article>
+      </section>
+
+      <section id="tab-about" class="tab-panel" role="tabpanel" aria-labelledby="aboutTitle" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow" data-i18n="about.eyebrow">ABOUT</p>
+            <h1 id="aboutTitle" data-i18n="about.title">About FinanceHub</h1>
+          </div>
+        </div>
+        <article class="guide-article">
+          <h2 data-i18n="about.whatHeading">What is FinanceHub?</h2>
+          <p data-i18n="about.whatBody">FinanceHub is a private, no-signup tool that helps you track investments, calculate compound growth, pay off debt, and hit savings goals — all in one place.</p>
+          <h2 data-i18n="about.whyHeading">Why it exists</h2>
+          <p data-i18n="about.whyBody">Most finance tools are either too complex for beginners or too shallow for serious users. FinanceHub sits in the middle: simple enough to use in three seconds, deep enough to track a real portfolio.</p>
+          <h2 data-i18n="about.featuresHeading">What you can do</h2>
+          <p data-i18n="about.featuresBody">Track your investments, calculate compound interest, pay off debt with avalanche or snowball strategies, and hit savings goals. Everything is stored privately in your browser — no account, no tracking, no data sharing.</p>
+          <h2 data-i18n="about.privacyHeading">Privacy by design</h2>
+          <p data-i18n="about.privacyBody">FinanceHub is built with privacy as a default, not a feature. There is no account, no login, no email, no analytics, and no tracking. Your investments and calculator settings are stored locally in your browser using the platform's storage API. Nothing is sent to a server — you enter prices manually.</p>
+          <h2 data-i18n="about.disclaimerHeading">Not financial advice</h2>
+          <p data-i18n="about.disclaimerBody">FinanceHub is a tool for tracking and education. It is not a financial advisor, broker, or investment platform. Nothing on this site is financial, investment, legal, or tax advice. Always consult a qualified professional before making financial decisions.</p>
+          <h2 data-i18n="about.contactHeading">Contact</h2>
+          <p><span data-i18n="about.contactBody">Questions, feedback, or corrections? Email us at</span> <a href="mailto:cryptoku@gmail.com">cryptoku@gmail.com</a>.</p>
+        </article>
+      </section>
+
+      <section id="tab-contact" class="tab-panel" role="tabpanel" aria-labelledby="contactTitle" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow" data-i18n="contact.eyebrow">CONTACT</p>
+            <h1 id="contactTitle" data-i18n="contact.title">Contact us</h1>
+          </div>
+        </div>
+        <article class="guide-article">
+          <p data-i18n="contact.intro">Questions, feedback, or corrections? Send us a message — we read every one.</p>
+          <form id="contactForm" class="holding-form" novalidate>
+            <div class="form-grid">
+              <label><span data-i18n="contact.name">Name</span><input id="contactName" type="text" autocomplete="name" data-i18n-placeholder="contact.namePlaceholder" placeholder="Your name"></label>
+              <label><span data-i18n="contact.email">Email</span><input id="contactEmail" type="email" autocomplete="email" data-i18n-placeholder="contact.emailPlaceholder" placeholder="you@example.com"></label>
+              <label class="span-2"><span data-i18n="contact.message">Message</span><textarea id="contactMessage" rows="5" data-i18n-placeholder="contact.messagePlaceholder" placeholder="How can we help?"></textarea></label>
+            </div>
+            <p class="form-error" id="contactError" role="alert" hidden></p>
+            <p class="status-line" id="contactStatus" role="status" aria-live="polite" hidden></p>
+            <div class="form-actions">
+              <button class="primary-button" type="submit" data-i18n="contact.send">Send message</button>
+            </div>
+          </form>
+          <h2 data-i18n="contact.directHeading">Or email us directly</h2>
+          <p><a href="mailto:cryptoku@gmail.com">cryptoku@gmail.com</a></p>
+        </article>
+      </section>
+
+      <section id="tab-privacy" class="tab-panel" role="tabpanel" aria-labelledby="privacyTitle" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow" data-i18n="privacy.eyebrow">LEGAL</p>
+            <h1 id="privacyTitle" data-i18n="privacy.title">Privacy Policy</h1>
+          </div>
+        </div>
+        <article class="guide-article">
+          <h2 data-i18n="privacy.whatHeading">What we collect</h2>
+          <p data-i18n="privacy.whatBody">FinanceHub stores your investments and calculator settings locally in your browser using the platform's storage API. We do not collect personal information, we do not use cookies, and we do not track you across the web.</p>
+          <h2 data-i18n="privacy.pricesHeading">Prices</h2>
+          <p data-i18n="privacy.pricesBody">Prices are entered manually by you. FinanceHub does not send any data to external servers — no prices, no symbols, no personal information.</p>
+          <h2 data-i18n="privacy.adsHeading">Advertising</h2>
+          <p data-i18n="privacy.adsBody">This site may display ads through Google AdSense. Google may use cookies and similar technologies to serve ads based on your prior visits to this site or other sites on the internet. You can opt out of personalized ads by visiting Google's Ad Settings.</p>
+          <h2 data-i18n="privacy.storageHeading">Local storage</h2>
+          <p data-i18n="privacy.storageBody">Your investments and calculator settings are stored locally in your browser using the platform's storage API. This data never leaves your device. You can clear it at any time by clearing your browser storage. We do not have access to this data.</p>
+          <h2 data-i18n="privacy.cookiesHeading">Cookies</h2>
+          <p data-i18n="privacy.cookiesBody">FinanceHub does not set cookies. Google AdSense may set cookies on your device to serve ads. You can opt out of personalized ads by visiting Google's Ad Settings.</p>
+          <h2 data-i18n="privacy.contactHeading">Contact</h2>
+          <p><span data-i18n="privacy.contactBody">Questions about this policy? Email us at</span> <a href="mailto:cryptoku@gmail.com">cryptoku@gmail.com</a>.</p>
+        </article>
+      </section>
+
+      <section id="tab-terms" class="tab-panel" role="tabpanel" aria-labelledby="termsTitle" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow" data-i18n="terms.eyebrow">LEGAL</p>
+            <h1 id="termsTitle" data-i18n="terms.title">Terms of Use</h1>
+          </div>
+        </div>
+        <article class="guide-article">
+          <h2 data-i18n="terms.notAdviceHeading">Not financial advice</h2>
+          <p data-i18n="terms.notAdviceBody">FinanceHub is a tool for tracking and education. It is not a financial advisor, broker, or investment platform. Nothing on this site is financial, investment, legal, or tax advice. Always consult a qualified professional before making financial decisions.</p>
+          <h2 data-i18n="terms.pricesHeading">Prices</h2>
+          <p data-i18n="terms.pricesBody">Prices are entered manually by you and may be delayed or inaccurate. Do not rely on them for trading decisions.</p>
+          <h2 data-i18n="terms.liabilityHeading">Liability</h2>
+          <p data-i18n="terms.liabilityBody">FinanceHub is provided "as is" without warranty of any kind. We are not liable for losses, damages, or consequences arising from use of this tool.</p>
+          <h2 data-i18n="terms.dataHeading">Data</h2>
+          <p data-i18n="terms.dataBody">Your data is stored locally in your browser. We do not have access to your investments, calculator settings, or any other personal data. You are responsible for backing up your data.</p>
+          <h2 data-i18n="terms.changesHeading">Changes</h2>
+          <p data-i18n="terms.changesBody">These terms may be updated at any time. The latest version is always available on this page. Continued use of FinanceHub means you accept the current terms.</p>
+          <h2 data-i18n="terms.contactHeading">Contact</h2>
+          <p><span data-i18n="terms.contactBody">Questions about these terms? Email us at</span> <a href="mailto:cryptoku@gmail.com">cryptoku@gmail.com</a>.</p>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <nav class="footer-nav" aria-label="Legal">
+        <button class="footer-link" id="footerAboutButton" type="button" data-i18n="footer.about">About</button>
+        <button class="footer-link" id="footerContactButton" type="button" data-i18n="footer.contact">Contact</button>
+        <button class="footer-link" id="footerPrivacyButton" type="button" data-i18n="footer.privacy">Privacy Policy</button>
+        <button class="footer-link" id="footerTermsButton" type="button" data-i18n="footer.terms">Terms of Use</button>
+      </nav>
+      <span data-i18n="footer.disclaimer">Not financial advice. Prices are entered manually and may be delayed.</span>
+    </footer>
+  </div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
